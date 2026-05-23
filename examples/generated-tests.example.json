@@ -1,0 +1,92 @@
+{
+  "sourceRequirement": "User Story: Password Reset — As a registered user who has forgotten my password, I want to request a password reset link via email, so that I can regain access to my account securely. (See examples/user-story.md for full acceptance criteria.)",
+  "generatedAt": "2026-05-23T14:30:00.000Z",
+  "model": "gpt-4o",
+  "testCases": [
+    {
+      "id": "TC-001",
+      "title": "Request reset link with a valid registered email",
+      "type": "functional",
+      "priority": "high",
+      "preconditions": ["A user account exists with email user@example.com"],
+      "steps": [
+        "Navigate to the Forgot Password page",
+        "Enter user@example.com in the email field",
+        "Click the Send Reset Link button"
+      ],
+      "expectedResult": "A confirmation message is shown and a password reset email is delivered to user@example.com within 1 minute."
+    },
+    {
+      "id": "TC-002",
+      "title": "Request reset link with an unregistered email shows identical confirmation",
+      "type": "security",
+      "priority": "high",
+      "steps": [
+        "Navigate to the Forgot Password page",
+        "Enter notregistered@example.com in the email field",
+        "Click the Send Reset Link button"
+      ],
+      "expectedResult": "The same confirmation message is shown as for a registered email, and no information reveals whether the address exists."
+    },
+    {
+      "id": "TC-003",
+      "title": "Reset link expires after 30 minutes",
+      "type": "boundary",
+      "priority": "medium",
+      "preconditions": ["A reset link was generated 31 minutes ago"],
+      "steps": [
+        "Open the reset link after 31 minutes have elapsed",
+        "Attempt to submit a new password"
+      ],
+      "expectedResult": "The system rejects the link with an 'expired link' message and does not change the password."
+    },
+    {
+      "id": "TC-004",
+      "title": "Reset link cannot be reused",
+      "type": "negative",
+      "priority": "high",
+      "preconditions": ["A reset link has already been used once successfully"],
+      "steps": [
+        "Open the same reset link a second time",
+        "Attempt to submit a new password"
+      ],
+      "expectedResult": "The system rejects the link as already used and does not change the password."
+    },
+    {
+      "id": "TC-005",
+      "title": "New password rejected when it violates the password policy",
+      "type": "negative",
+      "priority": "medium",
+      "preconditions": ["A valid, unused reset link is open"],
+      "steps": [
+        "Enter 'pass' (too short, no number, no uppercase) as the new password",
+        "Submit the form"
+      ],
+      "expectedResult": "The system rejects the password with a clear policy validation message and the password is not changed."
+    },
+    {
+      "id": "TC-006",
+      "title": "Successful reset redirects to the login page",
+      "type": "functional",
+      "priority": "medium",
+      "preconditions": ["A valid, unused reset link is open"],
+      "steps": [
+        "Enter a policy-compliant password 'Secure123'",
+        "Submit the form"
+      ],
+      "expectedResult": "The password is updated and the user is redirected to the login page."
+    },
+    {
+      "id": "TC-007",
+      "title": "Empty email field submission is blocked",
+      "type": "edge",
+      "priority": "low",
+      "steps": [
+        "Navigate to the Forgot Password page",
+        "Leave the email field empty",
+        "Click the Send Reset Link button"
+      ],
+      "expectedResult": "A validation error prompts for a valid email and no request is sent."
+    }
+  ]
+}
